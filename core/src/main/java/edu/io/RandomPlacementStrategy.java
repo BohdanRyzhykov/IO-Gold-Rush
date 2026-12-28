@@ -15,8 +15,6 @@ public class RandomPlacementStrategy implements PlacementStrategy {
        this(new Random());
     }
 
-
-
     @Override
     public Board.Coords findAvailableSquare(Board board) {
         List<Board.Coords> free = new ArrayList<>();
