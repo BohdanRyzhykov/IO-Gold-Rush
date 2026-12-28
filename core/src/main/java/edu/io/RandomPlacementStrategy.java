@@ -5,7 +5,15 @@ import java.util.*;
 
 public class RandomPlacementStrategy implements PlacementStrategy {
 
-    private final Random random = new Random();
+    private final Random random;
+
+    public RandomPlacementStrategy(Random random) {
+        this.random = random;
+    }
+
+    public RandomPlacementStrategy(){
+       this(new Random());
+    }
 
     @Override
     public Board.Coords findAvailableSquare(Board board) {

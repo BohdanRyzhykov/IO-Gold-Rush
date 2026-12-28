@@ -1,59 +1,94 @@
 package edu.io;
 
 import edu.io.player.Player;
-import edu.io.token.*;
+import edu.io.token.GoldToken;
+import edu.io.token.PlayerToken;
+import edu.io.token.Token;
+
+import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) {
-
-        Player player = new Player();
         Game game = new Game();
-
-        System.out.println("=== START ===");
+        Player player = new Player();
         game.join(player);
+        game.start();
 
-        System.out.println("Player joined the game.");
-        System.out.println("Hydration: " + player.vitals.hydration());
-        System.out.println("Gold: " + player.gold.amount());
+        Scanner in = new Scanner(System.in);
 
-        //  GIVE PICKAXE
-        System.out.println("\n--- Pickaxe found ---");
-        player.interactWithToken(new PickaxeToken());
+        while (player.vitals.isAlive() && goldLeft(game.board()) > 0) {
+            game.displayBoard();
+            System.out.printf("Water: %d | Gold: %.1f | Tools: %s%n",
+                    player.vitals.hydration(),
+                    player.gold.amount(),
+                    player.shed().getTool().label());
+            System.out.print("Moves (W/A/S/D, Q — Quit): ");
 
-        PickaxeToken pick = (PickaxeToken) player.shed().getTool();
-        System.out.println("Pickaxe durability: " + pick.durability());
+            String input = in.nextLine().trim().toUpperCase();
+            if (input.equals("Q")) {
+                System.out.println("Quit.");
+                return;
+            }
 
-        //  COLLECT GOLD
-        System.out.println("\n--- Collecting Gold (2.0) ---");
-        player.interactWithToken(new GoldToken(2.0));
-        System.out.println("Gold: " + player.gold.amount());
-        System.out.println("Hydration: " + player.vitals.hydration());
+            PlayerToken.Move move = switch (input) {
+                case "W" -> PlayerToken.Move.UP;
+                case "S" -> PlayerToken.Move.DOWN;
+                case "A" -> PlayerToken.Move.LEFT;
+                case "D" -> PlayerToken.Move.RIGHT;
+                default  -> PlayerToken.Move.NONE;
+            };
 
-        //  DRINK WATER
-        System.out.println("\n--- Drinking Water (+20) ---");
-        player.interactWithToken(new WaterToken(20));
-        System.out.println("Hydration: " + player.vitals.hydration());
-
-        //  REPAIR PICKAXE
-        System.out.println("\n--- Repairing at Anvil ---");
-        player.interactWithToken(new AnvilToken());
-
-        pick = (PickaxeToken) player.shed().getTool();
-        System.out.println("Pickaxe durability restored: " + pick.durability());
-        System.out.println("Hydration: " + player.vitals.hydration());
-
-        //  MOVE
-        System.out.println("\n--- Move DOWN ---");
-        try {
-            player.token().move(PlayerToken.Move.DOWN);
-        } catch (Exception e) {
-            System.out.println("Cannot move down.");
+            step(game.board(), player, move);
         }
 
-        var pos = player.token().pos();
-        System.out.println("Player position: " + pos.col() + "," + pos.row());
-        System.out.println("Hydration: " + player.vitals.hydration());
+        game.displayBoard();
+        if (player.vitals.isAlive()) {
+            System.out.printf("Win! Gold Collected: %.1f%n", player.gold.amount());
+        } else {
+            System.out.println("Thirsty...GameOver.");
+        }
+    }
 
-        System.out.println("\n=== END ===");
+    // ВРЕМЕННО: в шаге 2.7 эта логика переедет в Game.move()
+    private static void step(Board board, Player player, PlayerToken.Move move) {
+        if (move == PlayerToken.Move.NONE) {
+            System.out.println(" Use only -> W/A/S/D.");
+            return;
+        }
+
+        Board.Coords pos = player.token().pos();
+        int col = pos.col();
+        int row = pos.row();
+        switch (move) {
+            case UP    -> row--;
+            case DOWN  -> row++;
+            case LEFT  -> col--;
+            case RIGHT -> col++;
+            default    -> { }
+        }
+
+        if (col < 0 || row < 0 || col >= board.size() || row >= board.size()) {
+            System.out.println("Borders!!");
+            return;
+        }
+
+        Token target = board.peekToken(col, row);
+
+        player.token().move(move);
+        player.interactWithToken(target);
+    }
+
+
+    private static int goldLeft(Board board) {
+        int count = 0;
+        for (int row = 0; row < board.size(); row++) {
+            for (int col = 0; col < board.size(); col++) {
+                if (board.peekToken(col, row).getClass() == GoldToken.class) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 }
