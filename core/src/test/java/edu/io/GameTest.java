@@ -1,3 +1,5 @@
+package edu.io;
+
 import edu.io.Board;
 import edu.io.Game;
 import edu.io.RandomPlacementStrategy;
@@ -84,7 +86,6 @@ class GameTest {
 
         game.start();
 
-        // золото не должно «затереть» игрока
         Board.Coords pos = p.token().pos();
         Assertions.assertEquals(p.token(), game.board().peekToken(pos.col(), pos.row()));
     }

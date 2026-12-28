@@ -40,17 +40,17 @@ public class Game {
 
     public void start() {
         placeRandomly(GOLD_COUNT,    GoldToken::new);
-        placeRandomly(PYRITE_COUNT,  PyriteToken::new);                 // ⑤
-        placeRandomly(WATER_COUNT,   WaterToken::new);                 // ⑥
-        placeRandomly(PICKAXE_COUNT, PickaxeToken::new);                 // ⑦
-        placeRandomly(ANVIL_COUNT,   AnvilToken::new);                 // ⑧
+        placeRandomly(PYRITE_COUNT,  PyriteToken::new);
+        placeRandomly(WATER_COUNT,   WaterToken::new);
+        placeRandomly(PICKAXE_COUNT, PickaxeToken::new);
+        placeRandomly(ANVIL_COUNT,   AnvilToken::new);
     }
 
-    // кладёт count новых фишек в случайные свободные клетки
+
     private void placeRandomly(int count, Supplier<Token> factory) {
         for (int i = 0; i < count; i++) {
             Board.Coords c = placement.findAvailableSquare(board);
-            board.placeToken(c.col(), c.row(), factory.get());   // ⑨ как получить НОВУЮ фишку из поставщика?
+            board.placeToken(c.col(), c.row(), factory.get());
         }
     }
 

@@ -24,7 +24,7 @@ class RandomPlacementStrategyTest {
     @Test
     void never_returns_occupied_square() {
         Board board = new Board();
-        // занимаем все клетки, кроме одной: (4, 4)
+
         for (int row = 0; row < board.size(); row++) {
             for (int col = 0; col < board.size(); col++) {
                 if (!(col == 4 && row == 4)) {
