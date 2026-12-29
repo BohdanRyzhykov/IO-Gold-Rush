@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Field;
 import java.util.Random;
 
+import static edu.io.player.VitalsValues.DEHYDRATION_GOLD;
+
 class GameTest {
 
     Game game;
@@ -137,10 +139,10 @@ class GameTest {
         Game game = new Game();
         Player p = new Player();
         game.join(p);
-
+        game.board().placeToken(4, 4, new GoldToken(1.0));
         game.move(PlayerToken.Move.LEFT);
 
-        Assertions.assertEquals((100 - (VitalsValues.DEHYDRATION_MOVE)) , p.vitals.hydration());
+        Assertions.assertEquals((100 - VitalsValues.DEHYDRATION_MOVE) , p.vitals.hydration());
     }
 
     @Test
@@ -148,9 +150,9 @@ class GameTest {
         Game game = new Game();
         Player p = new Player();
         game.join(p);
+        game.board().placeToken(4, 4, new GoldToken(1.0));
         game.move(PlayerToken.Move.UP);
         game.move(PlayerToken.Move.UP);
-
         game.move(PlayerToken.Move.UP);
 
         Assertions.assertEquals( new Board.Coords(2, 0) , p.token().pos());
@@ -189,4 +191,44 @@ class GameTest {
 
         Assertions.assertEquals(GameStatus.LOST, game.status());
     }
+
+    @Test
+    void dying_on_last_gold_is_a_loss() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.board().placeToken(3, 2, new GoldToken(1.0));
+
+        p.vitals.dehydrate(100 - DEHYDRATION_GOLD);
+
+        game.move(PlayerToken.Move.RIGHT);
+
+        Assertions.assertEquals(GameStatus.LOST, game.status());
+    }
+
+    @Test
+    void cannot_move_after_game_is_over() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.board().placeToken(3, 2, new GoldToken(1.0));
+        p.vitals.dehydrate(100);
+
+        Assertions.assertDoesNotThrow(() -> game.move(PlayerToken.Move.RIGHT));
+        Assertions.assertEquals( new Board.Coords(2, 2) , p.token().pos());
+    }
+
+    @Test
+    void anvil_stays_after_player_leaves() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.board().placeToken(3, 2, new AnvilToken());
+
+        game.move(PlayerToken.Move.RIGHT);
+        game.move(PlayerToken.Move.RIGHT);
+
+        Assertions.assertInstanceOf(AnvilToken.class, game.board().peekToken(3,2));
+    }
+
 }
