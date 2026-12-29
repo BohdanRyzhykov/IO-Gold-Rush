@@ -18,6 +18,7 @@ public class Game {
     private Board board;
     private Player player;
     private final PlacementStrategy placement;
+    private Token standingOn = new EmptyToken();   // что лежит под игроком (сначала — ничего)
 
     public Game(PlacementStrategy placement) {
         this.placement = placement;
@@ -59,6 +60,9 @@ public class Game {
     }
 
     public void move(PlayerToken.Move direction) {
+
+        if (status() != GameStatus.IN_PROGRESS) return;
+
         if (direction == PlayerToken.Move.NONE) return;
 
         Board.Coords pos = player.token().pos();
@@ -78,7 +82,14 @@ public class Game {
             return;
         }
         Token target = board.peekToken(col, row);
-        player.token().move(direction);
+
+        player.token().move(direction);                    // старая клетка стала пустой
+
+        if (standingOn instanceof AnvilToken) {
+            board.placeToken(pos.col(), pos.row(), standingOn);         // ② вернуть наковальню на СТАРУЮ клетку
+        }
+        standingOn = target;                                   // ③ теперь под игроком — то, на что он встал
+
         player.interactWithToken(target);
     }
 
@@ -95,9 +106,10 @@ public class Game {
     }
 
     public GameStatus status() {
-        if (!player.vitals.isAlive()) return GameStatus.LOST;          // ④ игрок мёртв?
-        if (goldLeft() == 0) return GameStatus.WON;           // ⑤ настоящего золота не осталось?
-        return GameStatus.IN_PROGRESS;            // иначе игра идёт
+        if (!player.vitals.isAlive()) return GameStatus.LOST;
+        if (goldLeft() == 0) return GameStatus.WON;
+        return GameStatus.IN_PROGRESS;
     }
+
 
 }
