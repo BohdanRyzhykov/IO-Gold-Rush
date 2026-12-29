@@ -17,7 +17,7 @@ public class Main {
 
         Scanner in = new Scanner(System.in);
 
-        while (player.vitals.isAlive() && goldLeft(game.board()) > 0) {
+        while (game.status() == GameStatus.IN_PROGRESS) {
             game.displayBoard();
             System.out.printf("Water: %d | Gold: %.1f | Tools: %s%n",
                     player.vitals.hydration(),
@@ -47,7 +47,7 @@ public class Main {
         }
 
         game.displayBoard();
-        if (player.vitals.isAlive()) {
+        if (game.status() == GameStatus.WON) {
             System.out.printf("Win! Gold Collected: %.1f%n", player.gold.amount());
         } else {
             System.out.println("Thirsty...GameOver.");
@@ -82,17 +82,4 @@ public class Main {
 //        player.token().move(move);
 //        player.interactWithToken(target);
 //    }
-
-
-    private static int goldLeft(Board board) {
-        int count = 0;
-        for (int row = 0; row < board.size(); row++) {
-            for (int col = 0; col < board.size(); col++) {
-                if (board.peekToken(col, row).getClass() == GoldToken.class) {
-                    count++;
-                }
-            }
-        }
-        return count;
-    }
 }

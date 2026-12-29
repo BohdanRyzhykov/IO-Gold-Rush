@@ -156,4 +156,37 @@ class GameTest {
         Assertions.assertEquals( new Board.Coords(2, 0) , p.token().pos());
     }
 
+    @Test
+    void game_is_in_progress_while_gold_remains() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.board().placeToken(3, 2, new GoldToken(1.0));
+
+        Assertions.assertEquals(GameStatus.IN_PROGRESS, game.status());
+    }
+
+    @Test
+    void collecting_last_gold_wins() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.board().placeToken(3, 2, new GoldToken(1.0));
+
+        game.move(PlayerToken.Move.RIGHT);
+
+        Assertions.assertEquals(GameStatus.WON, game.status());
+    }
+
+    @Test
+    void dehydration_loses() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.board().placeToken(3, 2, new GoldToken(1.0));
+
+        p.vitals.dehydrate(100);
+
+        Assertions.assertEquals(GameStatus.LOST, game.status());
+    }
 }

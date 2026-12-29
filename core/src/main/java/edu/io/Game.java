@@ -59,14 +59,12 @@ public class Game {
     }
 
     public void move(PlayerToken.Move direction) {
-        if (direction == PlayerToken.Move.NONE) return;      // "стой на месте" — ничего не делаем
+        if (direction == PlayerToken.Move.NONE) return;
 
-        // 1. где игрок сейчас
         Board.Coords pos = player.token().pos();
         int col = pos.col();
         int row = pos.row();
 
-        // 2. куда он хочет шагнуть
         switch (direction) {
             case UP -> row--;
             case DOWN -> row++;
@@ -76,18 +74,30 @@ public class Game {
             }
         }
 
-        // 3. если это за краем поля — ход игнорируем
         if (col < 0 || row < 0 || col >= board.size() || row >= board.size()) {
             return;
         }
-
-        // 4. запоминаем, что лежит в той клетке (после шага там будет уже игрок)
         Token target = board.peekToken(col, row);
-
-        // 5. шагаем
         player.token().move(direction);
-
-        // 6. игрок "получает" то, что лежало в клетке: золото, воду, кирку...
         player.interactWithToken(target);
     }
+
+    private int goldLeft() {
+        int count = 0;
+        for (int row = 0; row < board.size(); row++) {
+            for (int col = 0; col < board.size(); col++) {
+                if (board.peekToken(col, row).getClass() == GoldToken.class) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    public GameStatus status() {
+        if (!player.vitals.isAlive()) return GameStatus.LOST;          // ④ игрок мёртв?
+        if (goldLeft() == 0) return GameStatus.WON;           // ⑤ настоящего золота не осталось?
+        return GameStatus.IN_PROGRESS;            // иначе игра идёт
+    }
+
 }
