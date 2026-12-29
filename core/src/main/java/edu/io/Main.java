@@ -39,7 +39,11 @@ public class Main {
                 default  -> PlayerToken.Move.NONE;
             };
 
-            step(game.board(), player, move);
+            if (move == PlayerToken.Move.NONE) {
+                System.out.println("Не понял. Используй W/A/S/D.");
+            } else {
+                game.move(move);
+            }
         }
 
         game.displayBoard();
@@ -51,33 +55,33 @@ public class Main {
     }
 
     // ВРЕМЕННО: в шаге 2.7 эта логика переедет в Game.move()
-    private static void step(Board board, Player player, PlayerToken.Move move) {
-        if (move == PlayerToken.Move.NONE) {
-            System.out.println(" Use only -> W/A/S/D.");
-            return;
-        }
-
-        Board.Coords pos = player.token().pos();
-        int col = pos.col();
-        int row = pos.row();
-        switch (move) {
-            case UP    -> row--;
-            case DOWN  -> row++;
-            case LEFT  -> col--;
-            case RIGHT -> col++;
-            default    -> { }
-        }
-
-        if (col < 0 || row < 0 || col >= board.size() || row >= board.size()) {
-            System.out.println("Borders!!");
-            return;
-        }
-
-        Token target = board.peekToken(col, row);
-
-        player.token().move(move);
-        player.interactWithToken(target);
-    }
+//    private static void step(Board board, Player player, PlayerToken.Move move) {
+//        if (move == PlayerToken.Move.NONE) {
+//            System.out.println(" Use only -> W/A/S/D.");
+//            return;
+//        }
+//
+//        Board.Coords pos = player.token().pos();
+//        int col = pos.col();
+//        int row = pos.row();
+//        switch (move) {
+//            case UP    -> row--;
+//            case DOWN  -> row++;
+//            case LEFT  -> col--;
+//            case RIGHT -> col++;
+//            default    -> { }
+//        }
+//
+//        if (col < 0 || row < 0 || col >= board.size() || row >= board.size()) {
+//            System.out.println("Borders!!");
+//            return;
+//        }
+//
+//        Token target = board.peekToken(col, row);
+//
+//        player.token().move(move);
+//        player.interactWithToken(target);
+//    }
 
 
     private static int goldLeft(Board board) {

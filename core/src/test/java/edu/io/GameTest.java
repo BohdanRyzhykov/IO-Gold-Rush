@@ -4,6 +4,8 @@ import edu.io.Board;
 import edu.io.Game;
 import edu.io.RandomPlacementStrategy;
 import edu.io.player.Player;
+import edu.io.player.Vitals;
+import edu.io.player.VitalsValues;
 import edu.io.token.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -116,4 +118,42 @@ class GameTest {
         Assertions.assertEquals(Game.PICKAXE_COUNT, countTokens(b, PickaxeToken.class));
         Assertions.assertEquals(Game.ANVIL_COUNT, countTokens(b, AnvilToken.class));
     }
+
+    @Test
+    void moving_onto_gold_collects_it() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.board().placeToken(3, 2, new GoldToken(1.0));
+
+        game.move(PlayerToken.Move.RIGHT);
+
+        Assertions.assertEquals(new Board.Coords(3, 2), p.token().pos());
+        Assertions.assertEquals(1.0, p.gold.amount(), 0.0001);
+    }
+
+    @Test
+    void moving_onto_empty_square_costs_water() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+
+        game.move(PlayerToken.Move.LEFT);
+
+        Assertions.assertEquals((100 - (VitalsValues.DEHYDRATION_MOVE)) , p.vitals.hydration());
+    }
+
+    @Test
+    void cannot_walk_off_the_board() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);
+        game.move(PlayerToken.Move.UP);
+        game.move(PlayerToken.Move.UP);
+
+        game.move(PlayerToken.Move.UP);
+
+        Assertions.assertEquals( new Board.Coords(2, 0) , p.token().pos());
+    }
+
 }
