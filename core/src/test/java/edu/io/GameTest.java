@@ -7,13 +7,16 @@ import edu.io.player.Player;
 import edu.io.player.Vitals;
 import edu.io.player.VitalsValues;
 import edu.io.state.CellType;
+import edu.io.state.GameEvent;
 import edu.io.state.GameSnapshot;
+import edu.io.state.MoveResult;
 import edu.io.token.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Random;
 
 import static edu.io.player.VitalsValues.DEHYDRATION_GOLD;
@@ -265,4 +268,43 @@ class GameTest {
                 () -> s.cells().get(0).set(0, CellType.GOLD));   // попытка «нарисовать» себе золото
     }
 
+    @Test
+    void stepping_on_pyrite_reports_pyrite_not_gold() {
+        Game game = new Game();
+        game.join(new Player());
+        game.board().placeToken(4, 4, new GoldToken(1.0));
+        game.board().placeToken(3, 2, new PyriteToken());
+
+        MoveResult r = game.move(PlayerToken.Move.RIGHT);
+
+        Assertions.assertTrue(r.events().contains(GameEvent.PYRITE_FOUND));
+        Assertions.assertFalse(r.events().contains(GameEvent.GOLD_FOUND));
+    }
+
+    @Test
+    void collecting_last_gold_reports_gold_and_win() {
+        Game game = new Game();
+        game.join(new Player());
+        game.board().placeToken(3, 2, new GoldToken(1.0));
+
+        MoveResult r = game.move(PlayerToken.Move.RIGHT);
+
+        Assertions.assertEquals(
+                List.of(GameEvent.MOVED, GameEvent.GOLD_FOUND, GameEvent.GAME_WON),
+                r.events());
+        Assertions.assertEquals(new Board.Coords(3, 2), r.snapshot().player());
+    }
+
+    @Test
+    void walking_into_edge_reports_blocked() {
+        Game game = new Game();
+        game.join(new Player());
+        game.board().placeToken(4, 4, new GoldToken(1.0));
+        game.move(PlayerToken.Move.UP);
+        game.move(PlayerToken.Move.UP);
+
+        MoveResult r = game.move(PlayerToken.Move.UP);
+
+        Assertions.assertEquals(List.of(GameEvent.BLOCKED), r.events());
+    }
 }
