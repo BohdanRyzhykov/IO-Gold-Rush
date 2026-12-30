@@ -2,8 +2,12 @@ package edu.io;
 
 import edu.io.player.Gold;
 import edu.io.player.Player;
+import edu.io.state.CellType;
+import edu.io.state.GameSnapshot;
 import edu.io.token.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.function.Supplier;
 
@@ -111,5 +115,24 @@ public class Game {
         return GameStatus.IN_PROGRESS;
     }
 
+    public GameSnapshot snapshot() {
+        List<List<CellType>> cells = new ArrayList<>();
+        for (int row = 0; row < board.size(); row++) {
+            List<CellType> line = new ArrayList<>();
+            for (int col = 0; col < board.size(); col++) {
+                line.add(CellType.from(board.peekToken(col, row)));   // ①
+            }
+            cells.add(List.copyOf(line));                             // ②
+        }
+
+        return new GameSnapshot(
+                List.copyOf(cells),                                   // ③
+                player.token().pos(),
+                player.vitals.hydration(),
+                player.gold.amount(),
+                player.shed().getTool() instanceof PickaxeToken,
+                status()
+        );
+    }
 
 }
