@@ -57,24 +57,5 @@ public class Board {
         }
     }
 
-    public static final class Coords {
-        private final int col;
-        private final int row;
-
-        public Coords(int col, int row) {
-            this.col = col;
-            this.row = row;
-        }
-
-        public int col() { return col; }
-        public int row() { return row; }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof Coords)) return false;
-            Coords c = (Coords) o;
-            return col == c.col && row == c.row;
-        }
-    }
+    public record Coords(int col, int row) { }
 }

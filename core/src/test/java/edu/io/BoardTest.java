@@ -88,4 +88,17 @@ class BoardTest {
         }
         return true;
     }
+
+    @Test
+    void coords_have_readable_toString() {
+        Assertions.assertEquals("Coords[col=2, row=0]", new Board.Coords(2, 0).toString());
+    }
+
+    @Test
+    void equal_coords_have_equal_hashCode() {
+        Board.Coords a = new Board.Coords(3, 1);
+        Board.Coords b = new Board.Coords(3, 1);
+        Assertions.assertEquals(a.hashCode(), b.hashCode());
+    }
+
 }
