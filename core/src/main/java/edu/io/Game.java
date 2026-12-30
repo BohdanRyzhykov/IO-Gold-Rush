@@ -146,13 +146,13 @@ public class Game {
         for (int row = 0; row < board.size(); row++) {
             List<CellType> line = new ArrayList<>();
             for (int col = 0; col < board.size(); col++) {
-                line.add(CellType.from(board.peekToken(col, row)));   // ①
+                line.add(CellType.from(board.peekToken(col, row)));
             }
-            cells.add(List.copyOf(line));                             // ②
+            cells.add(List.copyOf(line));
         }
 
         return new GameSnapshot(
-                List.copyOf(cells),                                   // ③
+                List.copyOf(cells),
                 player.token().pos(),
                 player.vitals.hydration(),
                 player.gold.amount(),
