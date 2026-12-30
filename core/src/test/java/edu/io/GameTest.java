@@ -6,6 +6,8 @@ import edu.io.RandomPlacementStrategy;
 import edu.io.player.Player;
 import edu.io.player.Vitals;
 import edu.io.player.VitalsValues;
+import edu.io.state.CellType;
+import edu.io.state.GameSnapshot;
 import edu.io.token.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -229,6 +231,38 @@ class GameTest {
         game.move(PlayerToken.Move.RIGHT);
 
         Assertions.assertInstanceOf(AnvilToken.class, game.board().peekToken(3,2));
+    }
+
+    @Test
+    void snapshot_describes_the_game() {
+        Game game = new Game();
+        Player p = new Player();
+        game.join(p);                                          // (2,2)
+        game.board().placeToken(4, 4, new GoldToken(1.0));
+        game.board().placeToken(0, 0, new PyriteToken());
+
+        GameSnapshot s = game.snapshot();
+
+        Assertions.assertEquals(CellType.PLAYER, s.cells().get(2).get(2));
+        Assertions.assertEquals(CellType.GOLD,   s.cells().get(4).get(4));
+        Assertions.assertEquals(CellType.GOLD,   s.cells().get(0).get(0));   // пирит замаскирован
+        Assertions.assertEquals(CellType.EMPTY,  s.cells().get(0).get(1));
+        Assertions.assertEquals(new Board.Coords(2, 2), s.player());
+        Assertions.assertEquals(100, s.hydration());
+        Assertions.assertEquals(0.0, s.gold(), 0.0001);
+        Assertions.assertFalse(s.hasPickaxe());
+        Assertions.assertEquals(GameStatus.IN_PROGRESS, s.status());
+    }
+
+    @Test
+    void snapshot_cannot_be_modified() {
+        Game game = new Game();
+        game.join(new Player());
+
+        GameSnapshot s = game.snapshot();
+
+        Assertions.assertThrows(UnsupportedOperationException.class,
+                () -> s.cells().get(0).set(0, CellType.GOLD));   // попытка «нарисовать» себе золото
     }
 
 }
