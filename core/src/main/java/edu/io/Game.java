@@ -3,7 +3,9 @@ package edu.io;
 import edu.io.player.Gold;
 import edu.io.player.Player;
 import edu.io.state.CellType;
+import edu.io.state.GameEvent;
 import edu.io.state.GameSnapshot;
+import edu.io.state.MoveResult;
 import edu.io.token.*;
 
 import java.util.ArrayList;
@@ -63,38 +65,62 @@ public class Game {
             board.display();
     }
 
-    public void move(PlayerToken.Move direction) {
-
-        if (status() != GameStatus.IN_PROGRESS) return;
-
-        if (direction == PlayerToken.Move.NONE) return;
+    public MoveResult move(PlayerToken.Move direction) {
+        if (status() != GameStatus.IN_PROGRESS || direction == PlayerToken.Move.NONE) {
+            return result(GameEvent.IGNORED);
+        }
 
         Board.Coords pos = player.token().pos();
         int col = pos.col();
         int row = pos.row();
-
         switch (direction) {
-            case UP -> row--;
-            case DOWN -> row++;
-            case LEFT -> col--;
+            case UP    -> row--;
+            case DOWN  -> row++;
+            case LEFT  -> col--;
             case RIGHT -> col++;
-            default -> {
-            }
+            default    -> { }
         }
 
         if (col < 0 || row < 0 || col >= board.size() || row >= board.size()) {
-            return;
+            return result(GameEvent.BLOCKED);
         }
+
         Token target = board.peekToken(col, row);
+        boolean hadPickaxe = player.shed().getTool() instanceof PickaxeToken;   // нужно для наковальни
 
-        player.token().move(direction);                    // старая клетка стала пустой
-
+        player.token().move(direction);
         if (standingOn instanceof AnvilToken) {
-            board.placeToken(pos.col(), pos.row(), standingOn);         // ② вернуть наковальню на СТАРУЮ клетку
+            board.placeToken(pos.col(), pos.row(), standingOn);
         }
-        standingOn = target;                                   // ③ теперь под игроком — то, на что он встал
-
+        standingOn = target;
         player.interactWithToken(target);
+
+        // собираем события
+        List<GameEvent> events = new ArrayList<>();
+        events.add(GameEvent.MOVED);
+        addFoundEvent(target, hadPickaxe, events);
+        if (status() == GameStatus.WON)  events.add(GameEvent.GAME_WON);
+        if (status() == GameStatus.LOST) events.add(GameEvent.GAME_LOST);
+
+        return new MoveResult(List.copyOf(events), snapshot());
+    }
+
+    // какое событие вызвала фишка, на которую встал игрок
+    private void addFoundEvent(Token target, boolean hadPickaxe, List<GameEvent> events) {
+        switch (target) {
+
+            case PyriteToken p -> events.add(GameEvent.PYRITE_FOUND);
+            case GoldToken  g -> events.add(GameEvent.GOLD_FOUND);
+            case WaterToken w   -> events.add(GameEvent.WATER_DRUNK);
+            case PickaxeToken pk -> events.add(GameEvent.PICKAXE_TAKEN);
+            case AnvilToken a   -> { if (hadPickaxe) events.add(GameEvent.PICKAXE_REPAIRED); }
+            default             -> { }
+        }
+    }
+
+    // ответ из одного события (для отказов: край поля, игра окончена)
+    private MoveResult result(GameEvent event) {
+        return new MoveResult(List.of(event), snapshot());
     }
 
     private int goldLeft() {
