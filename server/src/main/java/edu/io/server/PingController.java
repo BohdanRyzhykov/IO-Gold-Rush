@@ -10,6 +10,6 @@ public class PingController {
 
     @GetMapping("/api/ping")             // «на GET-запрос по адресу /api/ping вызови этот метод»
     public Ping ping() {
-        return new Ping("ok", "Gold Rush");        // ① что вернуть: статус "ok" и название игры "Gold Rush"
+        return new Ping("ok", "Gold Rush");
     }
 }
